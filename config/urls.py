@@ -11,6 +11,16 @@ from apps.marketplace.shops import public_shop
 
 admin.site.site_header = "Rasiko data admin"
 
+
+def public_sitemap(request):
+    response = sitemap(request, sitemaps=SITEMAPS)
+    # Django adds a noindex response header to sitemaps by default. Remove it
+    # here only so Google can fetch this public XML file. Page-level rules stay
+    # unchanged for all other routes.
+    response.headers.pop("X-Robots-Tag", None)
+    return response
+
+
 urlpatterns = [
     path("shops/<int:pk>/", public_shop, name="seller_shop"),
     path("partners/", include("apps.marketplace.urls")),
@@ -25,7 +35,7 @@ urlpatterns = [
     path(settings.ADMIN_URL, include("apps.dashboard.urls")),
     path(settings.DJANGO_ADMIN_URL, admin.site.urls),
     path("i18n/setlang/", set_language, name="set_language"),
-    path("sitemap.xml", sitemap, {"sitemaps": SITEMAPS}, name="sitemap"),
+    path("sitemap.xml", public_sitemap, name="sitemap"),
     path("robots.txt", store_views.robots),
     path("site.webmanifest", store_views.manifest, name="manifest"),
     path("sw.js", store_views.service_worker, name="sw"),

@@ -167,3 +167,51 @@ class OneTimeCode(models.Model):
         otp.used = ok
         otp.save(update_fields=["attempts", "used"])
         return ok
+
+
+class EmailLoginPolicy(models.Model):
+    """Owner-controlled enrollment, off until explicitly enabled."""
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    enrollment_enabled = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    @classmethod
+    def allows_enrollment(cls):
+        return cls.objects.filter(pk=1, enrollment_enabled=True).exists()
+
+
+class CustomerEmailFactor(models.Model):
+    """Explicitly enrolled customer; stores only a keyed email reference."""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="email_login_factor")
+    email_ref = models.CharField(max_length=64, editable=False)
+    enabled_at = models.DateTimeField(auto_now_add=True)
+
+
+class EmailLoginChallenge(models.Model):
+    class Purpose(models.TextChoices):
+        LOGIN = "login", "Login"
+        ENROLL = "enroll", "Enroll"
+        DISABLE = "disable", "Disable"
+
+    class State(models.TextChoices):
+        PENDING = "pending", "Pending"
+        SENT = "sent", "Sent"
+        USED = "used", "Used"
+        LOCKED = "locked", "Locked"
+        FAILED = "failed", "Failed"
+
+    public_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="email_login_challenges")
+    purpose = models.CharField(max_length=10, choices=Purpose.choices)
+    state = models.CharField(max_length=10, choices=State.choices, default=State.PENDING)
+    session_ref = models.CharField(max_length=64, editable=False)
+    email_ref = models.CharField(max_length=64, editable=False)
+    password_ref = models.CharField(max_length=64, editable=False)
+    code_digest = models.CharField(max_length=64, editable=False)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["user", "created_at"], name="email_login_user_time_idx")]

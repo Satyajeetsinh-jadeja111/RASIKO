@@ -1,6 +1,16 @@
 # Rasiko — project handoff
 
-Last updated: 2026-10-22. Read this file first, then README.md, AGENTS.md and docs/audit/REPORT.md.
+Last updated: 2026-12-24. Read this file first, then README.md, AGENTS.md and docs/audit/REPORT.md.
+
+## 2026-12-24 — reconcile live storefront source and harden nonpayment authentication
+
+Intent: synchronize the existing live SEO/Bailley storefront and sitemap code into version control, while retaining a separately reviewed nonpayment-security candidate. No carton merge; no payment, order, checkout, products/stock data or gateway configuration changes.
+
+Implemented in this dedicated local release branch: existing catalog seed/SEO/views/URL/locale/CSS/storefront drift; protected 2FA enrollment and rotation; optional email factor with owner-controlled enrollment default off; bounded Redis-backed auth/help/suggest request guard; strict proxy-peer bootstrap; privacy-safe audit, SMS/help provider logging; safer image decode and malformed input handling; regression tests. New additive migration: accounts.0004_email_login_factor. No new paid service or provider credentials needed.
+
+Verified on isolated exact-runtime candidate: **276 tests passed** before proxy bootstrap update, then **279 tests passed** (119 existing/non-failing staticfiles-related warnings, no failures/skips) with exact trusted-peer tests, synthetic PostgreSQL/Redis and no production SMTP/payment traffic. Forward/reverse/reapply of accounts.0004 preserved an existing synthetic account and enrollment-off state; 92 frozen payment/current SEO hashes matched the candidate, including generated locale catalogs. The two compiled locale binaries are build artifacts and excluded from Git.
+
+Release boundaries: source-only commit, not a live deployment record. Verify running route isolation, exact proxy peer and smoke checks before launch; retain previous image/backup and do not reverse the factor migration after real enrollment without preserving protection. Production SMTP/TLS, secure recovery, dependency patching, visual acceptance and independent red-team assessment remain separate gates. No production changes, actual customer data or secrets were included in this local source synchronization.
 
 ## 2026-10-22 — marketplace and brand-team implementation
 

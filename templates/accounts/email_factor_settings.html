@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}Email sign-in verification · {{ store.name }}{% endblock %}
+{% block content %}<div class="page"><div class="auth box">
+<h1 class="page-title">Email sign-in verification</h1>
+{% if active %}<p>On. New sign-ins require a password and an email code.</p>{% elif enrollment_enabled %}<p>Off. Enable this optional extra step using your current password and a code delivered to your verified email.</p>{% else %}<p>New enrollment is currently unavailable.</p>{% endif %}
+{% if challenge %}
+<form method="post">{% csrf_token %}<label for="email-code">Verification code</label><input id="email-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required><button name="action" value="verify" class="btn btn--buy">Confirm code</button></form>{% endif %}
+{% if active or enrollment_enabled %}
+<form method="post">{% csrf_token %}<label for="email-factor-password">Current password</label><input id="email-factor-password" type="password" name="password" autocomplete="current-password" required><button class="btn btn--ghost" name="action" value="{% if active %}disable{% else %}enable{% endif %}">{% if active %}Request code to turn off{% else %}Request code to enable{% endif %}</button></form>{% endif %}
+<p>Use an email account you control. If you lose email access, contact Rasiko support for identity-verified recovery. Password alone cannot turn off this protection.</p><a href="{% url 'accounts:home' %}">Back to account</a>
+</div></div>{% endblock %}

@@ -3,12 +3,14 @@ from django.urls import path, reverse_lazy
 
 from apps.core.ratelimit import ratelimit
 
-from . import views
+from . import email_login_views, views
 
 app_name = "accounts"
 
 urlpatterns = [
     path("login/", views.login_view, name="login"),
+    path("email-login/verify/", email_login_views.verify_login, name="email_login_verify"),
+    path("email-factor/", email_login_views.factor_settings, name="email_factor_settings"),
     path("logout/", views.logout_view, name="logout"),
     path("signup/", views.signup_view, name="signup"),
     path("verify/<str:token>/", views.verify_email, name="verify_email"),

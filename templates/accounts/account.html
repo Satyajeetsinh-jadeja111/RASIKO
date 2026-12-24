@@ -25,6 +25,9 @@
       <a class="btn btn--ghost btn--sm" href="{% url 'accounts:address_new' %}">+ {% trans "Add address" %}</a></section>
     <section class="box" style="margin-top:14px"><h2>{% trans "Settings" %}</h2><ul class="plain">
       <li><a class="link" href="{% url 'accounts:profile' %}">{% trans "Edit profile" %}</a></li>
+      {% if can_manage_email_factor %}
+      <li><a class="link" href="{% url 'accounts:email_factor_settings' %}">{% trans "Email sign-in verification" %}</a></li>
+      {% endif %}
       <li><a class="link" href="{% url 'storefront:wishlist' %}">{% trans "Saved for later" %}</a></li>
       <li><a class="link" href="{% url 'orders:subscriptions' %}">{% trans "Subscriptions" %}</a></li>
       <li><a class="link" href="{% url 'support:tickets' %}">{% trans "My help requests" %}</a></li>

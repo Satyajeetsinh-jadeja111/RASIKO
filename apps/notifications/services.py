@@ -10,6 +10,8 @@ from django.template.loader import render_to_string
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _l
 
+from apps.core.audit import security_fingerprint
+
 from .models import EmailLog, NotificationSettings
 
 logger = logging.getLogger(__name__)
@@ -149,14 +151,25 @@ def admin_event(key, data, title=None):
 
 
 def failed_login(email, ip):
-    key = f"failed-logins:{ip}"
-    n = cache.get(key, 0) + 1
-    cache.set(key, n, 900)
+    source_ref = security_fingerprint(ip, "source")
+    key = f"failed-logins:{source_ref}"
+    if cache.add(key, 1, 900):
+        n = 1
+    else:
+        try:
+            n = cache.incr(key)
+        except ValueError:
+            cache.set(key, 1, 900)
+            n = 1
     if n in (3, 10):
         admin_event(
             "security_failed_logins",
-            {"email": email, "ip": ip, "attempts_15_min": n},
-            title=_("%(n)s failed logins from %(ip)s") % {"n": n, "ip": ip},
+            {
+                "account_ref": security_fingerprint(email, "login"),
+                "source_ref": source_ref,
+                "attempts_15_min": n,
+            },
+            title=_("%(n)s failed logins from source %(source)s") % {"n": n, "source": source_ref},
         )
 
 

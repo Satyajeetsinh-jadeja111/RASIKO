@@ -1,11 +1,16 @@
 {% extends "base.html" %}{% load rasiko i18n %}
-{% block title %}{{ title }} · {{ store.name }} Rajkot{% endblock %}
-{% block meta_description %}{% if category.seo_description %}{{ category.seo_description }}{% elif brand %}{{ brand.name }} drinks delivered chilled across Rajkot by {{ store.name }}.{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block title %}{% if brand.slug == "bailley" %}{% trans "Bailley packaged drinking water in Rajkot" %} · {{ store.name }}{% elif category.slug == "water" %}{% trans "Packaged drinking water in Rajkot" %} · {{ store.name }}{% else %}{{ title }} · {{ store.name }} Rajkot{% endif %}{% endblock %}
+{% block meta_description %}{% if brand.slug == "bailley" %}{% trans "Bailley packaged drinking water in Rajkot. Browse 250 ml, 500 ml and 1 L carton options, then check live availability and delivery by pincode." %}{% elif category.slug == "water" %}{% trans "Packaged drinking water in Rajkot, sold in whole cartons. Browse Bailley 250 ml, 500 ml and 1 L options, then check delivery by pincode." %}{% elif category.seo_description %}{{ category.seo_description }}{% elif brand %}{% blocktrans with n=brand.name %}Browse {{ n }} drinks at Rasiko in Rajkot. See current pack sizes, prices and availability.{% endblocktrans %}{% elif category %}{% blocktrans with n=category.local_name %}Browse {{ n }} at Rasiko in Rajkot. See current pack sizes, prices and availability.{% endblocktrans %}{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block content %}
 <div class="page">
   <div class="crumbs"><a href="{% url 'storefront:home' %}">{% trans "Home" %}</a> / {{ title }}</div>
   <h1 class="page-title">{{ title }}</h1>
+  {% if brand.slug == "bailley" %}
   {% if brand.description %}<p class="page-sub">{{ brand.description }}</p>{% endif %}
+  <p class="page-sub">{% blocktrans %}Find Bailley packaged drinking water in Rajkot in 250 ml, 500 ml and 1 L options, plus Bailley Soda. Each product shows its carton count and bottle size. Check live availability and use your pincode to confirm delivery. For office or event quantities, <a class="link" href="/orders/party/">request a quote</a>.{% endblocktrans %}</p>
+  {% elif category.slug == "water" %}
+  <p class="page-sub">{% blocktrans %}This water category includes Bailley packaged drinking water in 250 ml, 500 ml and 1 L options. Each listing shows the carton count and bottle size. Check availability and delivery for your pincode, or <a class="link" href="/brands/bailley/">browse all Bailley products</a>. For office or event quantities, <a class="link" href="/orders/party/">request a quote</a>.{% endblocktrans %}</p>
+  {% elif brand.description %}<p class="page-sub">{{ brand.description }}</p>{% endif %}
   {% if children %}<div class="btns" style="margin-bottom:14px">{% for c in children %}<a class="btn btn--ghost btn--sm" href="{{ c.get_absolute_url }}">{{ c.local_name }}</a>{% endfor %}</div>{% endif %}
   <div class="listing">
     {# West (Varun): filters #}

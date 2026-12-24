@@ -3736,3 +3736,29 @@ msgstr "પૂર્ણ,બાકી"
 
 msgid "Seller ordering is temporarily unavailable. Please update your cart."
 msgstr "વિક્રેતા પાસેથી ઓર્ડર હમણાં ઉપલબ્ધ નથી. કૃપા કરીને તમારી કાર્ટ અપડેટ કરો."
+
+
+# Local Bailley storefront SEO
+msgid "Bailley packaged drinking water in Rajkot"
+msgstr "રાજકોટમાં Bailley પૅકેજ્ડ ડ્રિંકિંગ વોટર"
+
+msgid "Packaged drinking water in Rajkot"
+msgstr "રાજકોટમાં પૅકેજ્ડ ડ્રિંકિંગ વોટર"
+
+msgid "Bailley packaged drinking water in Rajkot. Browse 250 ml, 500 ml and 1 L carton options, then check live availability and delivery by pincode."
+msgstr "રાજકોટમાં Bailley પૅકેજ્ડ ડ્રિંકિંગ વોટર. 250 ml, 500 ml અને 1 L કાર્ટન વિકલ્પો જુઓ, પછી ઉપલબ્ધતા અને પિનકોડ પ્રમાણે ડિલિવરી તપાસો."
+
+msgid "Packaged drinking water in Rajkot, sold in whole cartons. Browse Bailley 250 ml, 500 ml and 1 L options, then check delivery by pincode."
+msgstr "રાજકોટમાં પૅકેજ્ડ ડ્રિંકિંગ વોટર આખા કાર્ટનમાં મળે છે. Bailley ના 250 ml, 500 ml અને 1 L વિકલ્પો જુઓ, પછી પિનકોડ પ્રમાણે ડિલિવરી તપાસો."
+
+msgid "Find Bailley packaged drinking water in Rajkot in 250 ml, 500 ml and 1 L options, plus Bailley Soda. Each product shows its carton count and bottle size. Check live availability and use your pincode to confirm delivery. For office or event quantities, <a class=\"link\" href=\"/orders/party/\">request a quote</a>."
+msgstr "રાજકોટમાં Bailley પૅકેજ્ડ ડ્રિંકિંગ વોટર 250 ml, 500 ml અને 1 L વિકલ્પોમાં, તેમજ Bailley Soda જુઓ. દરેક પ્રોડક્ટમાં કાર્ટનની સંખ્યા અને બોટલનું કદ બતાવેલ છે. ઉપલબ્ધતા તપાસો અને તમારા પિનકોડથી ડિલિવરીની ખાતરી કરો. ઓફિસ અથવા કાર્યક્રમના જથ્થા માટે <a class=\"link\" href=\"/orders/party/\">ક્વોટ મંગાવો</a>."
+
+msgid "This water category includes Bailley packaged drinking water in 250 ml, 500 ml and 1 L options. Each listing shows the carton count and bottle size. Check availability and delivery for your pincode, or <a class=\"link\" href=\"/brands/bailley/\">browse all Bailley products</a>. For office or event quantities, <a class=\"link\" href=\"/orders/party/\">request a quote</a>."
+msgstr "આ પાણી કેટેગરીમાં Bailley પૅકેજ્ડ ડ્રિંકિંગ વોટરના 250 ml, 500 ml અને 1 L વિકલ્પો છે. દરેક લિસ્ટિંગમાં કાર્ટનની સંખ્યા અને બોટલનું કદ બતાવેલ છે. તમારા પિનકોડ માટે ઉપલબ્ધતા અને ડિલિવરી તપાસો, અથવા <a class=\"link\" href=\"/brands/bailley/\">બધા Bailley ઉત્પાદનો જુઓ</a>. ઓફિસ અથવા કાર્યક્રમના જથ્થા માટે <a class=\"link\" href=\"/orders/party/\">ક્વોટ મંગાવો</a>."
+
+msgid "%(name)s in Rajkot, sold in whole cartons. Check the displayed bottle count, current availability and pincode delivery details."
+msgstr "રાજકોટમાં %(name)s આખા કાર્ટનમાં મળે છે. બતાવેલી બોટલની સંખ્યા, હાલની ઉપલબ્ધતા અને પિનકોડ પ્રમાણે ડિલિવરીની વિગતો તપાસો."
+
+msgid "See the other <a class=\"link\" href=\"%(brand_url)s\">Bailley products</a> or <a class=\"link\" href=\"/orders/party/\">request an office or event quote</a>."
+msgstr "અન્ય <a class=\"link\" href=\"%(brand_url)s\">Bailley ઉત્પાદનો જુઓ</a> અથવા <a class=\"link\" href=\"/orders/party/\">ઓફિસ કે કાર્યક્રમ માટે ક્વોટ મંગાવો</a>."

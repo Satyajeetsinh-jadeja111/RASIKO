@@ -9,6 +9,7 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.core import signing
+from django.db import transaction
 from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -20,6 +21,7 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from apps.core import audit
 from apps.core.ratelimit import ratelimit
+from apps.core.nonpayment_guard import source_identity
 from apps.notifications import services as notify
 
 from .forms import AddressForm, LoginForm, OTPForm, ProfileForm, SignupForm
@@ -45,19 +47,33 @@ def login_view(request):
     if request.method == "POST" and form.is_valid():
         user = authenticate(request, username=form.cleaned_data["username"], password=form.cleaned_data["password"])
         if user is not None:
+            # A separate, explicitly enrolled customer factor. Do not create an
+            # authenticated session until the delivered code is consumed.
+            from .email_login import enrolled
+            from .email_login_views import begin_login
+
+            if enrolled(user):
+                if begin_login(request, user, _safe_next(request, reverse("storefront:home"))):
+                    return redirect("accounts:email_login_verify")
+                messages.error(request, _("Verification could not be completed. Please try again later or contact support."))
+                return render(request, "accounts/login.html", {"form": form, "next": request.GET.get("next", "")}, status=503)
             login(request, user, backend="apps.accounts.backends.EmailBackend")
             request.session.cycle_key()
             if user.is_dashboard_user:
-                audit.log(request, "staff.login", user, f"{user.email} signed in")
-                notify.admin_event("security_login", {"user": user.email, "ip": audit.client_ip(request)})
+                audit.log(request, "staff.login", user, "Staff user signed in", include_ip=False)
+                notify.admin_event(
+                    "security_login",
+                    {"user_id": user.pk, "source_ref": audit.security_fingerprint(source_identity(request), "source")},
+                )
                 if user.requires_2fa:
                     has_device = TOTPDevice.objects.filter(user=user, confirmed=True).exists()
                     return redirect("accounts:2fa_verify" if has_device else "accounts:2fa_setup")
             if user.role in ("head", "seller"):
                 return redirect(_safe_next(request, reverse("marketplace:dashboard")))
             return redirect(_safe_next(request, reverse("storefront:home")))
-        audit.log(request, "login.failed", summary=f"Failed login for {form.cleaned_data['username'][:80]}")
-        notify.failed_login(form.cleaned_data["username"], audit.client_ip(request))
+        account_ref = audit.security_fingerprint(form.cleaned_data["username"], "login")
+        audit.log(request, "login.failed", summary=f"Failed login account_ref={account_ref}", include_ip=False)
+        notify.failed_login(form.cleaned_data["username"], source_identity(request))
         messages.error(request, _("Email or password is incorrect."))
     return render(request, "accounts/login.html", {"form": form, "next": request.GET.get("next", "")})
 
@@ -98,6 +114,7 @@ def account_home(request):
     from apps.orders.models import Order
     from apps.promotions.models import coin_balance
 
+    from .email_login import eligible
     orders = Order.objects.filter(user=request.user).order_by("-placed_at")[:20]
     return render(
         request,
@@ -106,6 +123,7 @@ def account_home(request):
             "orders": orders,
             "coins": coin_balance(request.user),
             "addresses": request.user.addresses.filter(is_archived=False),
+            "can_manage_email_factor": eligible(request.user),
         },
     )
 
@@ -192,7 +210,7 @@ def phone_verify(request):
             messages.success(request, _("We sent a 6-digit code by SMS to %(p)s.") % {"p": phone})
         else:
             if is_enabled("sms"):
-                logger.warning("SMS OTP to %s failed; sent the COD verification code by email instead", phone[-4:])
+                logger.warning("SMS OTP delivery failed; email fallback attempted")
             sent, error = notify.send_email_now(user.email, "otp", {"user": user, "code": code})
             if sent:
                 messages.success(
@@ -234,28 +252,45 @@ def phone_verify(request):
 
 
 @login_required
+@transaction.atomic
 def twofa_setup(request):
     user = request.user
+    # Serialize enrollment per account and never let password-only sessions
+    # replace an already-enrolled authenticator. Verified rotation is preserved.
+    User.objects.select_for_update().get(pk=user.pk)
+    from .email_login import enrolled
+    if user.role == User.Role.CUSTOMER and enrolled(user):
+        messages.error(request, _("Use your verified email sign-in settings before enrolling another factor."))
+        return redirect("accounts:email_factor_settings")
+    confirmed = list(TOTPDevice.objects.select_for_update().filter(user=user, confirmed=True))
+    if confirmed and not user.is_verified():
+        return redirect("accounts:2fa_verify")
     device = TOTPDevice.objects.filter(user=user, confirmed=False).first() or TOTPDevice.objects.create(
         user=user, name="Authenticator app", confirmed=False
     )
     form = OTPForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        if device.verify_token(form.cleaned_data["code"]):
+        # Rotating an existing authenticator requires the verified session,
+        # current password, and a fresh code from the existing authenticator.
+        may_rotate = not confirmed or (
+            user.check_password(request.POST.get("current_password", ""))
+            and any(old_device.verify_token(request.POST.get("existing_code", "")) for old_device in confirmed)
+        )
+        if may_rotate and device.verify_token(form.cleaned_data["code"]):
             device.confirmed = True
             device.save()
             TOTPDevice.objects.filter(user=user).exclude(pk=device.pk).delete()
             otp_login(request, device)
-            audit.log(request, "staff.2fa_enabled", user, "2FA enabled")
+            audit.log(request, "staff.2fa_enabled", user, "2FA enabled", include_ip=False)
             messages.success(request, _("Two-factor authentication is on."))
             return redirect("dashboard:home")
-        messages.error(request, _("That code did not match. Try the newest code in your app."))
+        messages.error(request, _("Verification did not match. Try the current code and, when replacing, your current password and old authenticator code."))
     img = qrcode.make(device.config_url, image_factory=qrcode.image.svg.SvgPathImage, box_size=8)
     buf = io.BytesIO()
     img.save(buf)
     qr_data = "data:image/svg+xml;base64," + base64.b64encode(buf.getvalue()).decode()
     secret = base64.b32encode(bytes.fromhex(device.key)).decode()
-    return render(request, "accounts/2fa_setup.html", {"form": form, "qr": qr_data, "secret": secret})
+    return render(request, "accounts/2fa_setup.html", {"form": form, "qr": qr_data, "secret": secret, "rotation": bool(confirmed)})
 
 
 @login_required
@@ -274,6 +309,6 @@ def twofa_verify(request):
                         ),
                     )
                 )
-        audit.log(request, "staff.2fa_failed", request.user, "Wrong 2FA code")
+        audit.log(request, "staff.2fa_failed", request.user, "Wrong 2FA code", include_ip=False)
         messages.error(request, _("That code did not match."))
     return render(request, "accounts/2fa_verify.html", {"form": form})

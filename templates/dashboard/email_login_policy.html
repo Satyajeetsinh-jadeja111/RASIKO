@@ -1,0 +1,8 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Email sign-in verification{% endblock %}{% block heading %}Email sign-in verification{% endblock %}
+{% block content %}<section class="panel-box">
+<p>Status: {% if enrollment_enabled %}<strong>New enrollment enabled</strong>{% else %}<strong>New enrollment disabled</strong>{% endif %}.</p>
+<p>Verified ordinary customers may opt in with their password and an email code. The existing configured email provider is used; no paid SMS or extra verification API is required. Delivery and provider quotas still apply. Test SMTP before enabling.</p>
+<p>Owner, manager, staff, seller, rider, head and existing authenticator-app accounts are excluded. Disabling new enrollment does not remove protection for existing enrolled accounts.</p>
+<form method="post">{% csrf_token %}<button class="btn btn--buy" name="action" value="{% if enrollment_enabled %}disable{% else %}enable{% endif %}">{% if enrollment_enabled %}Disable new enrollment{% else %}Enable optional enrollment{% endif %}</button></form>
+</section>{% endblock %}

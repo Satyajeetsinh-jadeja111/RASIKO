@@ -1,8 +1,9 @@
 {% extends "base.html" %}{% load rasiko i18n %}
 {% block title %}{{ p.seo_title|default:p.local_name }} · {{ p.brand.name }} · {{ store.name }} Rajkot{% endblock %}
-{% block meta_description %}{{ p.seo_description|default:p.short_description }}{% endblock %}
+{% block meta_description %}{% if p.brand.slug == "bailley" %}{% blocktrans with name=p.name %}{{ name }} in Rajkot, sold in whole cartons. Check the displayed bottle count, current availability and pincode delivery details.{% endblocktrans %}{% else %}{{ public_meta }}{% endif %}{% endblock %}
 {% block og_type %}product{% endblock %}
 {% block og_title %}{{ p.name }} · {{ store.name }}{% endblock %}
+{% block og_description %}{{ public_meta }}{% endblock %}
 {% block og_image %}{% if p.primary_image %}{{ SITE_URL }}{{ p.primary_image.image.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block head %}<script type="application/ld+json">{{ jsonld|safe }}</script>{% endblock %}
 {% block content %}
@@ -21,8 +22,9 @@
     <div>
       <p class="muted" style="margin:0"><a class="link" href="{{ p.brand.get_absolute_url }}">{{ p.brand.name }}</a></p>
       <h1 class="page-title" style="display:flex;align-items:center;gap:10px">{{ p.local_name }} {% veg_mark p.diet %}</h1>
+      {% if p.brand.slug == "bailley" %}<p class="muted">{% blocktrans with brand_url=p.brand.get_absolute_url %}See the other <a class="link" href="{{ brand_url }}">Bailley products</a> or <a class="link" href="/orders/party/">request an office or event quote</a>.{% endblocktrans %}</p>{% endif %}
       {% if p.rating_count %}<p><span class="stars">{{ p.rating_avg|star_text }}</span> {{ p.rating_avg|floatformat:1 }} · <a class="link" href="#reviews">{% blocktrans count n=p.rating_count %}{{ n }} review{% plural %}{{ n }} reviews{% endblocktrans %}</a></p>{% endif %}
-      {% if p.short_description %}<p>{{ p.local_short_description }}</p>{% endif %}
+      {% if public_short %}<p>{{ public_short }}</p>{% endif %}
 
       <form class="box" style="margin:14px 0" data-pdp-form action="{% url 'cart:update' %}" method="post">{% csrf_token %}
         <fieldset style="border:0;padding:0;margin:0"><legend class="label">{% trans "Choose box" %}</legend>
@@ -32,6 +34,7 @@
         </div></fieldset>
         <div style="margin:14px 0 6px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
           <span class="price-big" data-pdp-price>{{ selected.price|rupee }}</span><span class="muted">{% trans "per box" %}</span>
+          {% if p.attributes.demo_pricing %}<span class="chip" data-demo-price>{% trans "Demo price" %}</span>{% endif %}
           <span class="mrp" data-pdp-mrp>{% if selected.mrp > selected.price %}MRP {{ selected.mrp|rupee }}{% endif %}</span>
           {% if selected.price_dropped %}<span class="chip chip--green">{% trans "Price drop" %}</span>{% endif %}
         </div>
@@ -59,7 +62,7 @@
       <details class="box" style="margin-top:14px" open><summary style="font:600 17px var(--font-head);cursor:pointer">{% trans "Product details" %}</summary>
         {% if p.translation_unavailable %}<p>{% trans "Showing original seller content while translation is unavailable." %}</p>{% endif %}
         <dl class="spec" style="margin-top:10px">
-          {% if p.description %}<dt>{% trans "About" %}</dt><dd>{{ p.local_description|linebreaksbr }}</dd>{% endif %}
+          {% if public_details %}<dt>{% trans "About" %}</dt><dd>{{ public_details|linebreaksbr }}</dd>{% endif %}
           {% if p.ingredients %}<dt>{% trans "Ingredients" %}</dt><dd>{{ p.local_ingredients }}</dd>{% endif %}
           {% if p.allergens %}<dt>{% trans "Allergens" %}</dt><dd>{{ p.local_allergens }}</dd>{% endif %}
           {% if p.nutrition %}<dt>{% trans "Nutrition" %}</dt><dd>{% for k, v in p.nutrition.items %}{{ k }}: {{ v }}{% if not forloop.last %} · {% endif %}{% endfor %}</dd>{% endif %}

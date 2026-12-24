@@ -61,7 +61,7 @@ class Command(BaseCommand):
                         "name": row["name"],
                         "is_active": row["is_active"],
                         "brand": brand,
-                        "short_description": "Starter catalog · demo price. Confirm stock and price before launch.",
+                        "short_description": "",
                         "description": "Check the supplied pack for ingredients, allergens, nutrition and storage instructions."
                         + (" " + row["photo_note"] if row["photo_note"] else "")
                         + (

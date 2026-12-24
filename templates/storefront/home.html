@@ -107,4 +107,29 @@
   </section>
   {% endif %}
 </div>
+<section class="panel" aria-labelledby="shop-by-drink">
+  <div class="panel__head"><h2 id="shop-by-drink">{% trans "Shop by drink" %}</h2></div>
+  <div class="box">
+    <ul>
+      <li><a href="{% url 'storefront:landing' 'cold-drinks-delivery-rajkot' %}">{% trans "Cold drinks and soda" %}</a></li>
+      <li><a href="{% url 'storefront:landing' 'juice-home-delivery-rajkot' %}">{% trans "Juice delivery" %}</a></li>
+      <li><a href="{% url 'storefront:landing' 'lassi-chaas-delivery-rajkot' %}">{% trans "Lassi and chaas delivery" %}</a></li>
+      <li><a href="{% url 'orders:bulk' %}">{% trans "Party and bulk orders" %}</a></li>
+    </ul>
+  </div>
+</section>
+<section class="panel" aria-labelledby="rajkot-ordering">
+  <div class="panel__head"><h2 id="rajkot-ordering">{% trans "Delivery & ordering FAQs" %}</h2></div>
+  <div class="box">
+    <details><summary style="cursor:pointer">{% trans "How do I check delivery?" %}</summary>
+      <p>{% trans "Enter your delivery address at checkout to see whether we serve your location, the delivery fee, and the estimated time." %}</p>
+    </details>
+    <details><summary style="cursor:pointer">{% trans "How are drinks sold?" %}</summary>
+      <p>{% trans "Product pages show the available box sizes, price per box, and current stock." %}</p>
+    </details>
+    <details><summary style="cursor:pointer">{% trans "Which payment methods can I use?" %}</summary>
+      <p>{% trans "Available payment options appear at checkout." %}{% if store.cod_enabled %} {% trans "Cash on delivery is available on eligible orders." %}{% endif %}</p>
+    </details>
+  </div>
+</section>
 {% endblock %}

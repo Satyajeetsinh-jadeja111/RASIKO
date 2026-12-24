@@ -39,8 +39,9 @@ def send_sms(phone: str, text: str, otp: str | None = None, config=None) -> bool
             )
         r.raise_for_status()
         return True
-    except requests.RequestException:
-        logger.exception("SMS send failed")
+    except requests.RequestException as exc:
+        # Msg91 includes the mobile number and OTP in its request URL.
+        logger.warning("SMS send failed (%s)", type(exc).__name__)
         return False
 
 

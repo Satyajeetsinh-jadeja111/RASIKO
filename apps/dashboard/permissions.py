@@ -96,6 +96,7 @@ NAV = [
             ("Integrations", "dashboard:integrations", (), "owner", "plug"),
             ("Emails", "dashboard:email_settings", (), "manager", "mail"),
             ("Staff", "dashboard:staff", (), "owner", "users"),
+            ("Email sign-in verification", "dashboard:email_login_policy", (), "owner", "shield"),
             ("Audit log", "dashboard:audit", (), "owner", "shield"),
             ("Error log", "dashboard:error_log", (), "owner", "bug"),
         ],

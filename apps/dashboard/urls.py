@@ -2,6 +2,8 @@ from django.urls import path
 
 from . import crud
 from .permissions import dash
+from apps.accounts import email_login_views
+
 from .views import analytics, catalog, home, orders, people, settings
 
 app_name = "dashboard"
@@ -52,6 +54,7 @@ urlpatterns = [
     path("insights/refresh/", analytics.insights_refresh, name="insights_refresh"),
     # Settings
     path("settings/store/", settings.store_settings, name="store_settings"),
+    path("settings/email-login/", email_login_views.admin_policy, name="email_login_policy"),
     path("settings/delivery/", settings.delivery_settings, name="delivery_settings"),
     path("settings/integrations/", settings.integrations, name="integrations"),
     path("settings/integrations/<slug:slug>/", settings.integration_save, name="integration_save"),

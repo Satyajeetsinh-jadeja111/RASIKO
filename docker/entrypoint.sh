@@ -5,8 +5,11 @@ set -e
 role="${SERVICE_ROLE:-$1}"
 case "$role" in
   web)
+    # Trust only exact verified reverse-proxy peers; never client-supplied forwarding headers.
+    proxy_ips="$(python /app/docker/trusted_proxy_ips.py)"
+    export NONPAYMENT_GUARD_TRUSTED_PROXIES="$proxy_ips"
     exec uvicorn config.asgi:application --host 0.0.0.0 --port "${PORT:-8000}" --workers "${WEB_WORKERS:-2}" \
-      --proxy-headers --forwarded-allow-ips="*" --no-server-header
+      --proxy-headers --forwarded-allow-ips="$proxy_ips" --no-server-header
     ;;
   release)
     python manage.py migrate --noinput

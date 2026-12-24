@@ -89,6 +89,7 @@ MIDDLEWARE = [
     "apps.core.middleware.PermissionsPolicyMiddleware",
     "apps.core.middleware.LaunchModeMiddleware",
     "apps.dashboard.middleware.StaffSessionMiddleware",
+    "apps.core.nonpayment_guard.NonPaymentGuardMiddleware",
     "axes.middleware.AxesMiddleware",
 ]
 
@@ -329,3 +330,9 @@ CELERY_BEAT_SCHEDULE["marketplace-monitoring"] = {
     "task": "apps.marketplace.tasks.monitor_marketplace",
     "schedule": 300.0,
 }
+
+
+# Explicit non-payment guard. Production proxy addresses must be independently
+# confirmed and configured before release; never trust arbitrary client headers.
+NONPAYMENT_GUARD_ENABLED = env.bool("NONPAYMENT_GUARD_ENABLED", default=True)
+NONPAYMENT_GUARD_TRUSTED_PROXIES = env.list("NONPAYMENT_GUARD_TRUSTED_PROXIES", default=[])

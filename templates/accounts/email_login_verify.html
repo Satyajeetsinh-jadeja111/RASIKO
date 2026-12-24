@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}Email verification · {{ store.name }}{% endblock %}
+{% block content %}<div class="page"><div class="auth box">
+<h1 class="page-title">Check your email</h1>
+<p>Enter the six-digit sign-in code sent to your verified email. It expires after five minutes. Never share this code.</p>
+<form method="post">{% csrf_token %}<label for="email-code">Verification code</label><input id="email-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required><button class="btn btn--buy btn--block" name="action" value="verify">Continue</button></form>
+<form method="post">{% csrf_token %}<button class="btn btn--ghost" name="action" value="resend">Request a new code</button></form>
+<p><a href="{% url 'accounts:login' %}">Return to sign-in</a>.</p></div></div>{% endblock %}

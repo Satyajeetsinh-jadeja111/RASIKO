@@ -327,8 +327,8 @@ def answer(chat, user_text, user=None):
                     results.append({"type": "tool_result", "tool_use_id": b.id, "content": json.dumps(out)})
             messages.append({"role": "user", "content": results})
         return HANDOFF[lang]
-    except Exception:  # noqa: BLE001 - never break the chat because the API failed
-        logger.exception("Claude chat failed; using FAQ fallback")
+    except Exception as exc:  # noqa: BLE001 - provider errors may echo private text
+        logger.warning("Claude chat failed (%s); using FAQ fallback", type(exc).__name__)
         return faq_fallback(user_text, lang, ai_down=True)
 
 
@@ -397,8 +397,8 @@ def answer_gemini(cfg, chat, user_text, user, lang):
                 }
             )
         return HANDOFF[lang]
-    except Exception:  # noqa: BLE001 - never break the chat because the API failed
-        logger.exception("Gemini chat failed; using FAQ fallback")
+    except Exception as exc:  # noqa: BLE001 - provider errors may echo private text
+        logger.warning("Gemini chat failed (%s); using FAQ fallback", type(exc).__name__)
         return faq_fallback(user_text, lang, ai_down=True)
 
 

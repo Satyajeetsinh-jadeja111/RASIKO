@@ -84,8 +84,12 @@ def chat_send(request):
         return JsonResponse({"error": "Please slow down a little."}, status=429)
     try:
         data = json.loads(request.body or "{}")
-    except ValueError:
-        data = {}
+    except (ValueError, UnicodeError):
+        return JsonResponse({"error": "invalid_payload"}, status=400)
+    if not isinstance(data, dict):
+        return JsonResponse({"error": "invalid_payload"}, status=400)
+    if not isinstance(data.get("text", ""), str):
+        return JsonResponse({"error": "invalid_payload"}, status=400)
     text = ai.sanitize_input(data.get("text", ""))
     if not text:
         return JsonResponse({"error": "Empty message"}, status=400)
@@ -114,8 +118,10 @@ def chat_handoff(request):
     chat = _session(request)
     try:
         data = json.loads(request.body or "{}")
-    except ValueError:
-        data = {}
+    except (ValueError, UnicodeError):
+        return JsonResponse({"error": "invalid_payload"}, status=400)
+    if not isinstance(data, dict):
+        return JsonResponse({"error": "invalid_payload"}, status=400)
     email = (request.user.email if request.user.is_authenticated else str(data.get("email", ""))).strip()[:254]
     if "@" not in email:
         return JsonResponse({"error": "email_required"}, status=400)
@@ -150,8 +156,10 @@ def chat_verify_order(request):
     chat = _session(request)
     try:
         data = json.loads(request.body or "{}")
-    except ValueError:
-        data = {}
+    except (ValueError, UnicodeError):
+        return JsonResponse({"error": "invalid_payload"}, status=400)
+    if not isinstance(data, dict):
+        return JsonResponse({"error": "invalid_payload"}, status=400)
     number = str(data.get("number", "")).strip().upper()[:20]
     contact = str(data.get("contact", "")).strip().lower()[:254]
     order = Order.objects.filter(number=number).select_related("user").first()
@@ -177,8 +185,8 @@ def _broadcast(chat, text):
         async_to_sync(get_channel_layer().group_send)(
             "dashboard", {"type": "chat.message", "chat": str(chat.public_id), "text": text}
         )
-    except Exception:  # noqa: BLE001
-        log.debug("live chat push skipped", exc_info=True)
+    except Exception as exc:  # noqa: BLE001
+        log.debug("live chat push skipped (%s)", type(exc).__name__)
 
 
 @login_required

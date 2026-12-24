@@ -21,6 +21,7 @@ from apps.promotions.models import Combo, Coupon, HeroSlide
 from .cache import public_fragment
 from .models import BackInStockRequest, Brand, Category, Product, ProductVariant, RecentlyViewed, Wishlist
 from .search import autocomplete, search_products
+from .seo import public_product_copy
 
 SORTS = {
     "popular": ("-is_bestseller", "-sold_count", "name"),
@@ -159,15 +160,19 @@ def brands(request):
 def search(request):
     q = request.GET.get("q", "").strip()
     qs = search_products(q, _listing_qs()) if q else _listing_qs()
-    return _render_listing(
+    response = _render_listing(
         request, qs, {"q": q, "title": _("Results for “%(q)s”") % {"q": q} if q else _("All products")}
     )
+    response.headers["X-Robots-Tag"] = "noindex, follow"
+    return response
 
 
 def suggest(request):
-    q = request.GET.get("q", "").strip()
+    q = request.GET.get("q", "").strip()[:100]
     items = autocomplete(q) if len(q) >= 2 else []
-    return render(request, "storefront/_suggest.html", {"items": items, "q": q})
+    response = render(request, "storefront/_suggest.html", {"items": items, "q": q})
+    response.headers["X-Robots-Tag"] = "noindex, follow"
+    return response
 
 
 def product(request, slug):
@@ -198,6 +203,12 @@ def product(request, slug):
 
     together = frequently_bought_together(p, limit=4)
     in_wishlist = request.user.is_authenticated and Wishlist.objects.filter(user=request.user, product=p).exists()
+    public_short = public_product_copy(p.local_short_description)
+    public_details = public_product_copy(p.local_description)
+    public_meta = public_product_copy(p.seo_description) or public_short or public_details or (
+        _("Browse %(product)s at Rasiko in Rajkot. See available pack sizes, price and stock on this page.")
+        % {"product": p.local_name}
+    )
     return render(
         request,
         "storefront/product.html",
@@ -211,21 +222,23 @@ def product(request, slug):
             "breakdown": rating_breakdown(p),
             "eta": eta_text(False),
             "in_wishlist": in_wishlist,
-            "jsonld": product_jsonld(request, p, variants),
+            "jsonld": product_jsonld(request, p, variants, str(public_meta)),
+            "public_short": public_short,
+            "public_details": public_details,
+            "public_meta": public_meta,
         },
     )
 
 
-def product_jsonld(request, p, variants):
-    img = p.primary_image.image.url if p.primary_image else static("brand/rasiko-icon-512.png")
+def product_jsonld(request, p, variants, public_description=None):
     data = {
         "@context": "https://schema.org",
         "@type": "Product",
         "name": p.name,
         "sku": variants[0].sku if variants else "",
         "brand": {"@type": "Brand", "name": p.brand.name},
-        "description": p.short_description or p.description[:300],
-        "image": request.build_absolute_uri(img),
+        "description": public_description or public_product_copy(p.short_description)
+        or public_product_copy(p.description) or p.name,
         "offers": [
             {
                 "@type": "Offer",
@@ -238,6 +251,8 @@ def product_jsonld(request, p, variants):
             for v in variants
         ],
     }
+    if p.primary_image:
+        data["image"] = request.build_absolute_uri(p.primary_image.image.url)
     if p.rating_count:
         data["aggregateRating"] = {
             "@type": "AggregateRating",
@@ -306,6 +321,7 @@ def robots(request):
         "Disallow: /accounts/",
         "Disallow: /cart/",
         "Disallow: /orders/",
+        f"Allow: {reverse('orders:bulk')}$",
         "Disallow: /payments/",
         f"Sitemap: {settings.SITE_URL}/sitemap.xml",
     ]
@@ -390,7 +406,7 @@ def local_landing(request, slug):
             raise Http404
         data = {
             "title": _("Cold drinks & juice delivery in %(a)s, Rajkot") % {"a": area.area or area.code},
-            "intro": _("Chilled beverages delivered to %(a)s (%(c)s) in 30 to 60 minutes.")
+            "intro": _("Browse drinks for delivery to %(a)s (%(c)s). Check your address for availability and timing.")
             % {"a": area.area or "your area", "c": area.code},
             "category": None,
         }
