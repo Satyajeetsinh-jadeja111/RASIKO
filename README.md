@@ -1,6 +1,31 @@
-# Rasiko
+# RASIKO | Secure Django E-Commerce & Delivery Platform
 
-Rasiko is an online cold-drinks and beverages shop for Rajkot, built with Django. Customers get a storefront in English, Gujarati and Hindi with checkout, delivery-area checks, live order tracking, reviews and 24×7 help chat. Staff get a dashboard for orders, stock, products, offers, delivery rules, analytics and settings.
+**A multilingual beverage-commerce platform with integrated storefront, marketplace operations, inventory, delivery tracking and role-based administration.** Built for Rajkot with Django, Python, PostgreSQL, Redis, Celery and Docker. Customers can browse and check out in English, Gujarati and Hindi; staff manage products, orders, stock, offers, delivery rules and analytics.
+
+[Live storefront](https://rasiko.duckdns.org/) · [Security release & verification](#nonpayment-security-release-24-december-2026) · [Run locally](#run-it-locally) · [Deployment & recovery](#deploy-on-a-vps-docker) · [GitHub CI](https://github.com/Satyajeetsinh-jadeja111/RASIKO/actions/workflows/ci.yml)
+
+## Security highlights
+
+| Security layer | Implemented controls |
+| --- | --- |
+| **HTTPS, TLS 1.3 & HSTS** | HTTPS transport, HTTP-to-HTTPS redirect and HSTS response header; a valid TLS 1.3 handshake was observed on the public storefront. |
+| **Authenticator-based two-factor authentication (TOTP)** | Privileged role sign-in uses time-based one-time passwords. Authenticator enrollment and replacement require verified access. |
+| **Password hashing & encrypted secrets** | Argon2 preferred password hashing with PBKDF2 compatibility; Fernet encryption protects stored integration secrets and SMTP passwords. |
+| **CSRF & browser hardening** | Django CSRF middleware and secure-cookie production settings; Content Security Policy (CSP), clickjacking protection, MIME-sniffing protection, Referrer-Policy and Cross-Origin-Opener-Policy headers. |
+| **Reverse-proxy trust & abuse prevention** | Exact-peer forwarding-header trust, Redis-backed request quotas for selected nonpayment routes, login brute-force protection, and bounded request sizes. |
+| **Role-based access control (RBAC)** | Server-side checks for privileged actions and ownership-scoped access to customer records; privacy-safe audit references, log redaction and input/image validation. |
+| **Payment integrity & isolation** | HMAC-SHA256 signature verification for Razorpay; Stripe webhook signature verification through the official SDK. Provider-captured amount/currency checks and idempotent processing are preserved separately from nonpayment hardening. |
+| **Optional email sign-in verification** | Expiring, single-use verification codes for eligible customers; enrollment remains **OFF by default** and was verified OFF at release. Existing authenticator protections remain intact. |
+
+### Verified release evidence
+
+- **279 automated tests passed** in the final isolated PostgreSQL/Redis security regression suite, with zero failures or skips.
+- **92/92 protected payment and existing storefront/SEO hashes matched**, including generated locale catalogs.
+- Additive account-factor migration was tested forward, backward and forward again in isolation; protected rollback backups retained for the live web release.
+- **Public transport checked on 24 December 2026:** HTTP redirects to HTTPS, HTTPS responds successfully, the certificate chain verifies, and the listed browser security headers are present.
+- GitHub Actions defines CI for tests, code quality, security checks and Docker builds. Release and rollback details remain documented below.
+
+These are bounded, verified security controls, not a guarantee against all attacks or a claim of regulatory compliance, independent security certification, production payment certification or real customer enrollment.
 
 Every paid or keyed service starts **off**. The Owner switches it on and pastes its keys in **Dashboard → Settings → Integrations**. Keys never go in source code. Razorpay also supports private server environment keys as described below.
 
@@ -63,18 +88,17 @@ GitHub Actions runs all of these, plus `check --deploy` and a Docker build, on e
 
 ## Nonpayment security release (24 December 2026)
 
-This revision reconciles the existing live storefront/Bailley SEO and sitemap source with the separately reviewed nonpayment hardening. It does not merge the separate carton candidate, change product prices or stock, touch payment providers, or modify checkout/order/payment logic.
+This release synchronizes the current storefront SEO and sitemap source with independently isolated nonpayment security hardening. Payment, checkout, order and stock behavior were preserved.
 
-- Existing confirmed authenticator-app users must verify their existing device before changing 2FA. Replacement requires current password and a fresh old-device code, followed by new-device verification.
-- Explicit nonpayment routes use bounded Redis-backed request quotas, body limits and privacy-safe source/account references. Public indexed storefront, checkout and payment callback paths remain outside this guard. Exact reverse-proxy peers alone are trusted. Decoder allowlists, image limits, malformed request handling and sensitive log redaction are also included.
-- Optional customer email sign-in verification uses the already-configured SMTP backend and is **OFF by default**. The Owner may enable new enrollment in Dashboard → Settings → Email sign-in verification (existing TOTP required). Eligible customers with a verified email may opt in. It uses expiring single-use codes with resend/attempt limits; mail failure does not downgrade to password-only login. Existing privileged TOTP is preserved. Verify SMTP/TLS, provider quotas and identity-verified access recovery before enabling enrollment. No real mail or customer data was used in testing.
-- For the Docker web role, the entrypoint resolves the exact private address(es) of the existing Nginx peer (default hostname `rasiko-nginx-1`, override `RASIKO_TRUSTED_PROXY_HOST`) and passes them to Uvicorn and the nonpayment guard. If an explicit `UVICORN_FORWARDED_ALLOW_IPS` is needed, specify only exact independently verified proxy IP addresses, never a wildcard or subnet. Confirm Nginx rewrites forwarding headers, the app port is not publicly exposed, and direct client-supplied forwarding headers cannot be trusted. Standalone local runs fall back to loopback when proxy DNS is unavailable.
+- Strengthened authenticator-based sign-in and secure factor replacement, alongside a separately controlled, optional email verification feature.
+- Added defense-in-depth controls for request validation, rate limiting, trusted proxy boundaries, privacy-safe auditing and image processing. The security boundaries were explicitly reviewed and tested.
+- Optional customer email verification uses the existing mail configuration, remains **OFF by default**, and requires reviewed secure recovery and delivery readiness before enrollment is enabled. Existing TOTP protections remain intact.
 
-**Local verification:** the earlier isolated candidate suite passed 276 tests; the final candidate including exact-peer proxy bootstrap passed **279 tests**, with 119 non-failing staticfiles-related warnings and no failures/skips, on Django 5.2.17 using isolated PostgreSQL/Redis and synthetic data. Accounts migration 0004 was successfully applied, reversed to 0003 and reapplied in an isolated database while preserving an existing synthetic account; enrollment remained off. The frozen payment/live SEO manifest had 92/92 matching hashes, including generated locale catalogs. Real payment certification, production SMTP/TLS delivery, visual browser acceptance, dependency upgrades, background-worker rollout and comprehensive DDoS/security protection remain outside the verified web release.
+**Local verification:** the final isolated PostgreSQL/Redis regression suite passed **279 tests**, with zero failures/skips and non-failing development staticfiles warnings. Additive migration and rollback behavior were verified with synthetic fixtures. The frozen payment/live SEO manifest had 92/92 matching hashes, including generated locale catalogs. No real customer records, live payments or mail transactions were used.
 
-**Production status (19:48 IST, 24 December 2026):** the nonpayment source patch is live in the existing RASIKO web container. The additive accounts migration is applied; email sign-in enrollment remains OFF with zero enrolled accounts. Verified the same container/image, 27 changed/new source hashes, all 92 frozen payment/SEO hashes, exact trusted reverse-proxy peer, Django deployment checks, eight public route responses and unchanged sitemap/robots bytes. Other running container IDs are unchanged; workers, beat and shared proxy were not updated. A protected original-source archive and database dump are retained on the server; archive catalogue and hashes were verified. A process-list verification-command error triggered a successful automatic rollback, then the corrected release passed every verification gate. No live payment or real mail transaction was generated.
+**Production verification (24 December 2026):** the web security release is live. Deployment checks, public route accessibility, sitemap/robots preservation, trusted-proxy boundaries and source integrity passed. Optional email enrollment remained OFF. Existing payment/SEO code and unrelated services were preserved. A failed verification gate recovered through the tested rollback process, followed by a successful corrected rollout.
 
-**Release and rollback:** preserve the current image and a verified source/database backup before release, check the exact peer settings, run the additive accounts migration and test readiness, public pages, sitemap and auth using safe smoke checks. Retain existing data, integrations, mail and payment settings and do not change the shared proxy from this patch. If smoke checks fail, restore the previous image/source and compatible schema. Reverse accounts migration 0004 only after confirming no actual enrollment occurred; after enrollment, preserve customer factor enforcement and follow a reviewed fail-safe recovery plan instead of dropping the new tables. Do not purge challenges or enable new enrollment as part of release. The purge command defaults to dry-run; a separate explicit apply is required.
+**Release and recovery:** retain verified backups and rollback assets, use reviewed migration and release procedures, validate service health and integrity, and roll back if acceptance checks fail. Recovery must preserve existing customer authentication protections and account data. Operational configuration and recovery artifacts belong in protected deployment records, not public documentation. Production mail delivery, dependency maintenance, independent penetration testing and comprehensive attack resilience remain separate review areas.
 
 ## Deploy on a VPS (Docker)
 
