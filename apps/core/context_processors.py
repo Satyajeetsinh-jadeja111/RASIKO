@@ -1,4 +1,5 @@
 import json
+from datetime import time
 
 from django.conf import settings
 from django.core.cache import cache
@@ -62,6 +63,27 @@ def _org_jsonld(store, cfg):
     return json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
 
 
+def _regular_daily_delivery_hours(org_jsonld):
+    """Derive a regular daily label from the same cached hours used in JSON-LD."""
+    try:
+        rows = json.loads(org_jsonld).get("openingHoursSpecification", [])
+        days = {row["dayOfWeek"] for row in rows}
+        ranges = {(row["opens"], row["closes"]) for row in rows}
+        if len(rows) != 7 or len(days) != 7 or len(ranges) != 1:
+            return None
+        opens, closes = (time.fromisoformat(value) for value in ranges.pop())
+        if opens >= closes:
+            return None
+    except (TypeError, ValueError, KeyError, AttributeError):
+        return None
+
+    def label(value):
+        pattern = "%I:%M %p" if value.minute else "%I %p"
+        return value.strftime(pattern).lstrip("0")
+
+    return {"opens": label(opens), "closes": label(closes)}
+
+
 def store(request):
     if request.path.startswith(("/static/", "/media/")):
         return {}
@@ -80,6 +102,7 @@ def store(request):
         "store": store_settings,
         "delivery_cfg": cfg,
         "org_jsonld": org,
+        "regular_delivery_hours": _regular_daily_delivery_hours(org),
         "footer_pages": public_fragment(
             "footer_pages", lambda: list(Page.objects.filter(show_in_footer=True).only("slug", "title")), ttl=300
         ),

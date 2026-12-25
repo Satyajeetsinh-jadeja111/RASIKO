@@ -3762,3 +3762,14 @@ msgstr "राजकोट में %(name)s पूरे कार्टन �
 
 msgid "See the other <a class=\"link\" href=\"%(brand_url)s\">Bailley products</a> or <a class=\"link\" href=\"/orders/party/\">request an office or event quote</a>."
 msgstr "अन्य <a class=\"link\" href=\"%(brand_url)s\">Bailley प्रोडक्ट देखें</a> या <a class=\"link\" href=\"/orders/party/\">कार्यालय या कार्यक्रम के लिए भाव मांगें</a>।"
+
+# Regular delivery hours
+#, python-format
+msgid "Delivery hours: %(opens)s–%(closes)s daily"
+msgstr "डिलीवरी का समय: प्रतिदिन %(opens)s–%(closes)s"
+
+msgid "When can I order and receive deliveries?"
+msgstr "मैं कब ऑर्डर कर सकता हूँ और डिलीवरी पा सकता हूँ?"
+
+msgid "Online orders can be placed anytime. Check delivery availability and timing at checkout."
+msgstr "ऑनलाइन ऑर्डर कभी भी किए जा सकते हैं। चेकआउट पर डिलीवरी की उपलब्धता और समय जांचें।"

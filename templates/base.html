@@ -105,6 +105,7 @@
         <div><h3>{{ store.name }}</h3><ul>
           <li>{{ store.address|linebreaksbr }}</li>
           <li>{{ store.phone }}</li>
+          {% if regular_delivery_hours and not seller_shop_context %}<li>{% blocktrans with opens=regular_delivery_hours.opens closes=regular_delivery_hours.closes %}Delivery hours: {{ opens }}–{{ closes }} daily{% endblocktrans %}</li>{% endif %}
           <li>FSSAI Lic. No. {{ store.fssai_number }}</li>
           <li>GSTIN {{ store.gstin }}</li>
         </ul></div>

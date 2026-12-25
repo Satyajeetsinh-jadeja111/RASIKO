@@ -3762,3 +3762,14 @@ msgstr "રાજકોટમાં %(name)s આખા કાર્ટનમા�
 
 msgid "See the other <a class=\"link\" href=\"%(brand_url)s\">Bailley products</a> or <a class=\"link\" href=\"/orders/party/\">request an office or event quote</a>."
 msgstr "અન્ય <a class=\"link\" href=\"%(brand_url)s\">Bailley ઉત્પાદનો જુઓ</a> અથવા <a class=\"link\" href=\"/orders/party/\">ઓફિસ કે કાર્યક્રમ માટે ક્વોટ મંગાવો</a>."
+
+# Regular delivery hours
+#, python-format
+msgid "Delivery hours: %(opens)s–%(closes)s daily"
+msgstr "ડિલિવરીનો સમય: દરરોજ %(opens)s–%(closes)s"
+
+msgid "When can I order and receive deliveries?"
+msgstr "હું ક્યારે ઓર્ડર કરી શકું અને ડિલિવરી મેળવી શકું?"
+
+msgid "Online orders can be placed anytime. Check delivery availability and timing at checkout."
+msgstr "ઓનલાઇન ઓર્ડર કોઈપણ સમયે કરી શકાય છે. ચેકઆઉટ વખતે ડિલિવરીની ઉપલબ્ધતા અને સમય તપાસો."

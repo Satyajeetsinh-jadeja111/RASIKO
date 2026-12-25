@@ -86,6 +86,12 @@ pre-commit install                      # runs ruff and bandit on each commit
 
 GitHub Actions runs all of these, plus `check --deploy` and a Docker build, on every pull request.
 
+## Regular business and delivery hours (25 December 2026)
+
+The live regular business/delivery schedule is 10:00–18:00 IST every day. The website and online order acceptance remain available around the clock. Customers see regular delivery hours in the storefront footer and homepage FAQ; actual delivery availability and timing are checked at checkout. The display is derived from the same schedule as LocalBusiness structured metadata and does not claim a daily range when weekdays differ or a day is closed. Existing ASAP and scheduled-order validation rules are unchanged apart from the authorized schedule. Managers can edit delivery hours through Delivery Settings; preserve holiday and closed-day rules.
+
+The timing-only web update passed 40 isolated request/service tests including English, Gujarati and Hindi rendering, and production smoke checks verified the unchanged container/image, protected backups, source integrity, order aggregates, payment/security routes, sitemap/robots and other services. No live test order, payment or email was created.
+
 ## Nonpayment security release (24 December 2026)
 
 This release synchronizes the current storefront SEO and sitemap source with independently isolated nonpayment security hardening. Payment, checkout, order and stock behavior were preserved.

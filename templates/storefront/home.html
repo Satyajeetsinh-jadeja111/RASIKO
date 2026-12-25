@@ -124,6 +124,10 @@
     <details><summary style="cursor:pointer">{% trans "How do I check delivery?" %}</summary>
       <p>{% trans "Enter your delivery address at checkout to see whether we serve your location, the delivery fee, and the estimated time." %}</p>
     </details>
+    <details open><summary style="cursor:pointer">{% trans "When can I order and receive deliveries?" %}</summary>
+      {% if regular_delivery_hours %}<p>{% blocktrans with opens=regular_delivery_hours.opens closes=regular_delivery_hours.closes %}Delivery hours: {{ opens }}–{{ closes }} daily{% endblocktrans %}</p>{% endif %}
+      <p>{% trans "Online orders can be placed anytime. Check delivery availability and timing at checkout." %}</p>
+    </details>
     <details><summary style="cursor:pointer">{% trans "How are drinks sold?" %}</summary>
       <p>{% trans "Product pages show the available box sizes, price per box, and current stock." %}</p>
     </details>
